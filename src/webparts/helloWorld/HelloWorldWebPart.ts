@@ -1,5 +1,5 @@
 import * as React from 'react';
-import * as ReactDom from 'react-dom';
+import { createRoot, type Root } from 'react-dom/client';
 import { Version } from '@microsoft/sp-core-library';
 import {
   type IPropertyPaneConfiguration,
@@ -30,7 +30,7 @@ interface IPanoramSPExtensionRegistration {
 }
 
 export default class HelloWorldWebPart extends BaseClientSideWebPart<IHelloWorldWebPartProps> {
-
+  private _root: Root | undefined;
   private extensionManager!: PanoramSPExtensibilityManager;
   private extensions: IPanoramSPExtension[] = [];
 
@@ -47,7 +47,8 @@ export default class HelloWorldWebPart extends BaseClientSideWebPart<IHelloWorld
       }
     );
 
-    ReactDom.render(element, this.domElement);
+    this._root = createRoot(this.domElement);
+    this._root.render(element);
   }
 
   private getCustomTemplateSettings(): Record<string, unknown> {
@@ -142,7 +143,7 @@ export default class HelloWorldWebPart extends BaseClientSideWebPart<IHelloWorld
   }
 
   protected onDispose(): void {
-    ReactDom.unmountComponentAtNode(this.domElement);
+    this._root?.unmount();
   }
 
   protected get dataVersion(): Version {
